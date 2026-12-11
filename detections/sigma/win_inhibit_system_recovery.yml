@@ -1,0 +1,42 @@
+title: Tentativa de Inibição de Recuperação do Sistema (Shadow Copies / Boot)
+id: 6d3b6f7a-4f1c-4b78-9d2a-1e8b3c4d5a01
+status: experimental
+description: >
+  Detecta comandos administrativos comumente executados para apagar cópias de sombra
+  (VSS) ou desabilitar mecanismos de recuperação automática do Windows antes de
+  operações destrutivas ou impacto de ransomware.
+references:
+  - https://attack.mitre.org/techniques/T1490/
+author: Projeto Educacional Purple Team
+date: 2026-12-11
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_vssadmin:
+    Image|endswith: '\vssadmin.exe'
+    CommandLine|contains|all:
+      - 'delete'
+      - 'shadows'
+  selection_wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains|all:
+      - 'shadowcopy'
+      - 'delete'
+  selection_wbadmin:
+    Image|endswith: '\wbadmin.exe'
+    CommandLine|contains:
+      - 'delete catalog'
+      - 'delete systemstatebackup'
+  selection_bcdedit:
+    Image|endswith: '\bcdedit.exe'
+    CommandLine|contains:
+      - 'recoveryenabled no'
+      - 'bootstatuspolicy ignoreallfailures'
+  condition: 1 of selection_*
+falsepositives:
+  - Scripts legítimos de manutenção ou backup corporativo (validar usuário e tarefa agendada)
+level: high

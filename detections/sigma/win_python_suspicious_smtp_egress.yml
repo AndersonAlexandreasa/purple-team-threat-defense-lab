@@ -1,0 +1,43 @@
+title: Conexão SMTP de Saída Originada por Interpretador de Script
+id: 6d3b6f7a-4f1c-4b78-9d2a-1e8b3c4d5a02
+status: experimental
+description: >
+  Identifica interpretadores de script (como Python, PowerShell ou WScript)
+  iniciando conexões de saída para portas SMTP padrão (25, 465, 587) em
+  estações de trabalho, padrão frequentemente associado a exfiltração automatizada.
+references:
+  - https://attack.mitre.org/techniques/T1048/
+  - https://attack.mitre.org/techniques/T1056/001/
+author: Projeto Educacional Purple Team
+date: 2026-12-11
+tags:
+  - attack.exfiltration
+  - attack.t1048
+  - attack.collection
+  - attack.t1056.001
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection_interpreter:
+    Image|endswith:
+      - '\python.exe'
+      - '\pythonw.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+  selection_smtp_ports:
+    Initiated: 'true'
+    DestinationPort:
+      - 25
+      - 465
+      - 587
+  filter_localhost:
+    DestinationIp:
+      - '127.0.0.1'
+      - '::1'
+  condition: selection_interpreter and selection_smtp_ports and not filter_localhost
+falsepositives:
+  - Automações administrativas autorizadas que enviam relatórios via relay SMTP interno
+level: high

@@ -1,0 +1,41 @@
+<Sysmon schemaversion="4.90">
+  <!-- Configuração mínima educacional para VM de laboratório isolada (Blue Team) -->
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <!-- Event ID 1: Criação de Processos (foco em interpretadores e utilitários de recuperação) -->
+    <RuleGroup name="ProcessCreate_Lab" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="end with">python.exe</Image>
+        <Image condition="end with">pythonw.exe</Image>
+        <Image condition="end with">powershell.exe</Image>
+        <Image condition="end with">cmd.exe</Image>
+        <Image condition="end with">vssadmin.exe</Image>
+        <Image condition="end with">wbadmin.exe</Image>
+        <Image condition="end with">bcdedit.exe</Image>
+        <Image condition="end with">wmic.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- Event ID 3: Conexões de Rede (foco em portas SMTP e tráfego originado de diretórios de usuário) -->
+    <RuleGroup name="NetworkConnect_Lab" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <DestinationPort condition="is">25</DestinationPort>
+        <DestinationPort condition="is">465</DestinationPort>
+        <DestinationPort condition="is">587</DestinationPort>
+        <Image condition="contains">\Users\</Image>
+        <Image condition="end with">python.exe</Image>
+        <Image condition="end with">pythonw.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- Event ID 11: Criação de Arquivos em diretórios sensíveis de usuário e inicialização -->
+    <RuleGroup name="FileCreate_Lab" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Desktop\</TargetFilename>
+        <TargetFilename condition="contains">\Documents\</TargetFilename>
+        <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Local\Temp\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

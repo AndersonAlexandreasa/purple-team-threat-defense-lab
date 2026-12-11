@@ -1,0 +1,36 @@
+title: Rajada Anômala de Criação de Arquivos em Diretórios de Usuário
+id: 6d3b6f7a-4f1c-4b78-9d2a-1e8b3c4d5a03
+status: experimental
+description: >
+  Detecta um único processo não-sistema criando grande volume de arquivos em
+  pastas de usuário (Documents/Desktop) em curta janela de tempo, comportamento
+  observável durante encriptação ou compactação massiva não autorizada.
+references:
+  - https://attack.mitre.org/techniques/T1486/
+author: Projeto Educacional Purple Team
+date: 2026-12-11
+tags:
+  - attack.impact
+  - attack.t1486
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_user_dirs:
+    TargetFilename|contains:
+      - '\Users\'
+    TargetFilename|endswith:
+      - '.txt'
+      - '.html'
+      - '.enc'
+      - '.locked'
+  filter_legit_tools:
+    Image|startswith:
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+      - 'C:\Windows\System32\'
+  condition: selection_user_dirs and not filter_legit_tools | count(TargetFilename) by Image > 30
+  timeframe: 1m
+falsepositives:
+  - Ferramentas portáteis de sincronização, extração de arquivos ou compilação executando em diretório do usuário
+level: medium
